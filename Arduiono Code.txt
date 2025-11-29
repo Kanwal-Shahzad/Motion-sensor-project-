@@ -1,0 +1,70 @@
+#include <Adafruit_Sensor.h>
+#include <Wire.h>
+#include <Adafruit_MLX90614.h>
+
+// Constants
+#define PIR_PIN 2       // PIR motion sensor pin
+#define BUZZER_PIN 3    // Buzzer pin
+#define LED_PIN 4       // LED pin
+
+// Variables
+int pirState = LOW;     // PIR sensor state
+int alarmState = LOW;   // Alarm state
+
+// Initialize PIR motion sensor
+int calibrationTime = 30;
+long unsigned int lowIn;
+long unsigned int pause = 5000;
+boolean lockLow = true;
+boolean takeLowTime;
+int calibrationDelay = 5000;
+
+// Initialize buzzer
+const int buzzerFrequency = 2000;  // Buzzer frequency in Hz
+const int buzzerDuration = 2000;   // Buzzer duration in milliseconds
+
+
+void setup() {
+  // Initialize serial communication
+  Serial.begin(9600);
+
+  // Set pin modes
+  pinMode(PIR_PIN, INPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+  pinMode(LED_PIN, OUTPUT);
+
+  // Calibrate PIR motion sensor
+  digitalWrite(PIR_PIN, LOW);
+  delay(calibrationDelay);
+  lowIn = digitalRead(PIR_PIN);
+  delay(calibrationTime);
+
+  // Initialize the buzzer
+  tone(BUZZER_PIN, buzzerFrequency);
+  delay(buzzerDuration);
+  noTone(BUZZER_PIN);
+
+  // Print initialization message
+  Serial.println("Motion Detection Alarm System Initialized");
+  Serial.println("----------------------------------------");
+}
+// Read PIR motion sensor state
+  int pirReading = digitalRead(PIR_PIN);
+
+  if (pirReading == HIGH && pirState == LOW) {
+    // Motion detected
+    pirState = HIGH;
+    alarmState = HIGH;
+
+
+
+// Activate alarm
+    digitalWrite(LED_PIN, HIGH);
+    tone(BUZZER_PIN, buzzerFrequency);
+    Serial.println("Motion Detected! Alarm Activated");
+    Serial.println("----------------------------------------");
+  } else if (pirReading == LOW && pirState == HIGH) {
+    // Motion stopped
+    pirState = LOW;
+    alarmState = LOW;
+
